@@ -1,0 +1,97 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function member(cid) {
+      return exists(/databases/$(database)/documents/company_members/$(cid + '_' + request.auth.uid))
+        && get(/databases/$(database)/documents/company_members/$(cid + '_' + request.auth.uid)).data.status == 'active';
+    }
+    function roleOf(cid) {
+      return get(/databases/$(database)/documents/company_members/$(cid + '_' + request.auth.uid)).data.role;
+    }
+    function canManage(cid) { return member(cid) && roleOf(cid) in ['OWNER', 'ADMIN']; }
+    function canSeeAll(cid) { return member(cid) && roleOf(cid) in ['OWNER', 'ADMIN', 'MANAGER']; }
+
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.auth.uid == uid;
+      allow update: if signedIn() && request.auth.uid == uid
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['email', 'username']);
+      match /activity/{id} {
+        allow read, create: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
+    // username unik: dokumen = username, hanya bisa dibuat sekali
+    match /usernames/{name} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    match /companies/{cid} {
+      // profil perusahaan terbuka untuk pencarian & gabung; jangan simpan data sensitif di sini
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update: if signedIn() && canManage(cid);
+      allow delete: if false;
+    }
+
+    match /company_members/{mid} {
+      allow read: if signedIn() && (resource.data.userId == request.auth.uid || member(resource.data.companyId));
+      // bergabung sebagai OWNER saat membuat perusahaan, atau mengajukan diri sebagai STAFF (pending)
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid
+        && ((request.resource.data.role == 'OWNER' && get(/databases/$(database)/documents/companies/$(request.resource.data.companyId)).data.ownerId == request.auth.uid)
+          || (request.resource.data.role == 'STAFF' && request.resource.data.status == 'pending'));
+      allow update: if signedIn() && canManage(resource.data.companyId);
+      allow delete: if signedIn() && (canManage(resource.data.companyId) || resource.data.userId == request.auth.uid);
+    }
+
+    match /reports/{rid} {
+      allow read: if signedIn() && (resource.data.userId == request.auth.uid || canSeeAll(resource.data.companyId));
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid
+        && member(request.resource.data.companyId)
+        && request.resource.data.income is number && request.resource.data.income >= 0
+        && request.resource.data.expense is number && request.resource.data.expense >= 0
+        && request.resource.data.transferredAmount is number && request.resource.data.transferredAmount >= 0;
+      // pemilik boleh edit draft; peninjauan (status) hanya OWNER/ADMIN
+      allow update: if signedIn() && (
+          (resource.data.userId == request.auth.uid && resource.data.status == 'draft')
+          || canManage(resource.data.companyId));
+      allow delete: if signedIn() && resource.data.userId == request.auth.uid && resource.data.status == 'draft';
+    }
+
+    // hasil AI & notifikasi hanya ditulis oleh Cloud Functions (Admin SDK)
+    match /ai_summaries/{rid} {
+      allow read: if signedIn() && canSeeAll(resource.data.companyId);
+      allow write: if false;
+    }
+    match /notifications/{nid} {
+      allow read: if signedIn() && member(resource.data.companyId);
+      allow write: if false;
+    }
+
+    match /messages/{mid} {
+      allow read: if signedIn() && member(resource.data.companyId);
+      allow create: if signedIn() && request.resource.data.senderId == request.auth.uid
+        && member(request.resource.data.companyId);
+      allow update: if signedIn() && member(resource.data.companyId);
+      allow delete: if false;
+    }
+
+    match /groups/{gid} {
+      allow read: if signedIn() && member(resource.data.companyId);
+      allow create: if signedIn() && member(request.resource.data.companyId);
+      allow update, delete: if signedIn() && (resource.data.ownerId == request.auth.uid || canManage(resource.data.companyId));
+    }
+
+    // status premium hanya ditulis backend (Admin SDK) setelah verifikasi pembayaran
+    match /subscriptions/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}

@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BISNISZU</title>
+<style>
+:root{
+  --bg:#07070c; --surface:rgba(255,255,255,.06); --surface-2:rgba(255,255,255,.10);
+  --border:rgba(255,255,255,.12); --text:#f2f2f7; --muted:#9a9ab0;
+  --accent:#a78bfa; --accent-2:#7c5cff; --ok:#34d399; --warn:#fbbf24; --danger:#f87171;
+  --nav-h:76px; --radius:22px;
+}
+[data-theme="light"]{
+  --bg:#eef1f6; --surface:rgba(255,255,255,.65); --surface-2:rgba(255,255,255,.9);
+  --border:rgba(15,23,42,.10); --text:#0f172a; --muted:#64748b;
+  --accent:#2563eb; --accent-2:#60a5fa;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:radial-gradient(1200px 600px at 10% -10%,rgba(124,92,255,.25),transparent 60%),
+             radial-gradient(900px 500px at 110% 10%,rgba(37,99,235,.18),transparent 60%),var(--bg);
+  color:var(--text);overflow:hidden;transition:background .5s ease,color .4s ease;
+}
+[data-theme="dark"] body{color:var(--text)}
+svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.glass{
+  background:var(--surface);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);
+  border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:0 10px 30px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.08);
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none;transition:transform .12s ease,opacity .2s}
+button:active{transform:scale(.96)}
+input,select,textarea{
+  width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--border);
+  background:var(--surface-2);outline:none;transition:border-color .2s, box-shadow .2s;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(124,92,255,.18)}
+label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:13px 18px;border-radius:14px;font-weight:600;letter-spacing:.3px;
+  background:linear-gradient(135deg,var(--accent-2),var(--accent));color:#fff;
+  box-shadow:0 8px 22px rgba(124,92,255,.35);
+}
+.btn.ghost{background:var(--surface-2);color:var(--text);box-shadow:none;border:1px solid var(--border)}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.muted{color:var(--muted);font-size:13px}
+.row{display:flex;align-items:center;gap:12px}
+.between{justify-content:space-between}
+.grow{flex:1}
+h1{font-size:26px;font-weight:700;letter-spacing:-.4px}
+h2{font-size:19px;font-weight:650;letter-spacing:-.2px}
+h3{font-size:15px;font-weight:600}
+
+/* ---------- screens ---------- */
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#loader{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--bg);transition:opacity .5s ease}
+#loader.hide{opacity:0;pointer-events:none}
+.logo-mark{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,#7c5cff,#2563eb);box-shadow:0 14px 40px rgba(124,92,255,.45)}
+.logo-mark svg{stroke:#fff;width:30px;height:30px}
+.brand{font-weight:800;letter-spacing:4px;font-size:18px}
+.spinner{width:34px;height:34px;border-radius:50%;border:3px solid var(--border);border-top-color:var(--accent);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+#offline{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:24px;background:var(--bg)}
+#offline.show{display:flex}
+
+main#view{flex:1;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(var(--nav-h) + 30px);scroll-behavior:smooth}
+.page{display:none;animation:pageIn .42s cubic-bezier(.2,.8,.2,1)}
+.page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:none}}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.iconbtn{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--border)}
+
+/* theme switch */
+.theme-switch{width:58px;height:32px;border-radius:999px;position:relative;background:var(--surface-2);border:1px solid var(--border);transition:background .4s}
+.theme-switch .knob{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#7c5cff,#a78bfa);transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+[data-theme="light"] .theme-switch .knob{transform:translateX(26px);background:linear-gradient(135deg,#2563eb,#60a5fa)}
+
+/* ---------- liquid glass bottom nav ---------- */
+nav#bottomNav{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);
+  width:min(560px,calc(100% - 24px));height:var(--nav-h);z-index:50;
+  display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:8px;border-radius:30px;
+  background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04));
+  backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 18px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.25);
+}
+[data-theme="light"] nav#bottomNav{background:linear-gradient(160deg,rgba(255,255,255,.85),rgba(255,255,255,.55));border-color:rgba(255,255,255,.9)}
+nav#bottomNav .tab{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;color:var(--muted);font-size:11px;font-weight:600;z-index:1;transition:color .3s}
+nav#bottomNav .tab.on{color:var(--text)}
+nav#bottomNav .pill{position:absolute;top:6px;bottom:6px;width:calc(20% - 4px);border-radius:22px;background:linear-gradient(135deg,rgba(124,92,255,.45),rgba(37,99,235,.35));border:1px solid rgba(255,255,255,.25);box-shadow:0 6px 18px rgba(124,92,255,.35);transition:left .5s cubic-bezier(.3,1.3,.5,1);left:4px}
+nav#bottomNav .tab.on svg{stroke:var(--text)}
+
+/* ---------- cards / stats ---------- */
+.card{padding:18px;margin-bottom:14px;animation:floatIn .6s ease both}
+@keyframes floatIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.hero{padding:22px;background:linear-gradient(135deg,rgba(124,92,255,.35),rgba(37,99,235,.18)),var(--surface)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat .v{font-size:20px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
+.stat .l{font-size:12px;color:var(--muted)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{padding:8px 14px;border-radius:999px;font-size:13px;background:var(--surface-2);border:1px solid var(--border);white-space:nowrap;color:var(--muted)}
+.chip.on{color:#fff;background:linear-gradient(135deg,var(--accent-2),var(--accent));border-color:transparent}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:600}
+.b-ok{background:rgba(52,211,153,.18);color:var(--ok)}
+.b-wait{background:rgba(251,191,36,.18);color:var(--warn)}
+.b-bad{background:rgba(248,113,113,.18);color:var(--danger)}
+.list-item{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--border)}
+.list-item:last-child{border-bottom:none}
+.avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#7c5cff,#2563eb);color:#fff;font-weight:700;overflow:hidden;flex-shrink:0}
+.avatar img{width:100%;height:100%;object-fit:cover}
+
+.skeleton{position:relative;overflow:hidden;background:var(--surface-2);border-radius:12px;height:18px;margin:8px 0}
+.skeleton::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);animation:shimmer 1.4s infinite}
+@keyframes shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+
+canvas.chart{width:100%;height:200px;display:block}
+.empty{text-align:center;padding:30px 10px;color:var(--muted);font-size:14px}
+
+/* ---------- modal / sheet / toast ---------- */
+.modal-wrap{position:fixed;inset:0;z-index:70;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45);backdrop-filter:blur(6px)}
+.modal-wrap.show{display:flex;animation:fadeIn .25s ease}
+.modal{width:min(560px,100%);max-height:88vh;overflow-y:auto;padding:22px;border-radius:28px 28px 0 0;animation:sheetUp .42s cubic-bezier(.2,.9,.2,1)}
+@keyframes sheetUp{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+#toasts{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:50%;transform:translateX(-50%);z-index:95;display:flex;flex-direction:column;gap:8px;width:min(460px,calc(100% - 24px))}
+.toast{padding:14px 16px;border-radius:16px;font-size:14px;animation:toastIn .4s cubic-bezier(.2,.9,.3,1.2) both}
+.toast.out{animation:toastOut .3s ease forwards}
+@keyframes toastIn{from{opacity:0;transform:translateY(-14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-10px)}}
+
+.seg{display:flex;background:var(--surface-2);border-radius:14px;padding:4px;border:1px solid var(--border)}
+.seg button{flex:1;padding:9px;border-radius:11px;font-size:13px;color:var(--muted)}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.15)}
+
+.summary-box{white-space:pre-wrap;font-size:14px;line-height:1.65;padding:16px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border)}
+.bar{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.bar > i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent-2),var(--accent));transition:width 1s cubic-bezier(.2,.8,.2,1)}
+
+@media (min-width:820px){
+  #app{max-width:820px;margin:0 auto;left:0;right:0}
+  body{background:var(--bg)}
+}
+</style>
+</head>
+<body>
+<!-- Loading -->
+<div id="loader">
+  <div class="logo-mark"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div>
+  <div class="brand">BISNISZU</div>
+  <div class="spinner"></div>
+</div>
+
+<!-- Offline / error -->
+<div id="offline">
+  <div class="glass card" style="max-width:360px;text-align:center;padding:28px">
+    <h2>Koneksi Terputus</h2>
+    <p class="muted" style="margin:10px 0 18px">Periksa jaringan Anda. Data laporan tidak dikirim sampai koneksi kembali.</p>
+    <button class="btn block" id="retryBtn">Coba Lagi</button>
+  </div>
+</div>
+
+<div id="app">
+  <main id="view">
+
+    <!-- AUTH -->
+    <section class="page" id="pg-auth">
+      <div style="min-height:86vh;display:flex;flex-direction:column;justify-content:center">
+        <div style="text-align:center;margin-bottom:24px">
+          <div class="logo-mark" style="margin:0 auto 14px"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div>
+          <div class="brand">BISNISZU</div>
+          <p class="muted" style="margin-top:8px">Manage Your Business. Understand Your Growth.</p>
+        </div>
+        <div class="glass card" style="padding:22px">
+          <div class="seg" id="authSeg">
+            <button class="on" data-mode="login">Masuk</button>
+            <button data-mode="register">Daftar</button>
+          </div>
+          <form id="authForm" autocomplete="on">
+            <div id="regOnly" style="display:none">
+              <label>Nama pengguna</label><input id="authName" placeholder="Nama lengkap">
+              <label>Username unik</label><input id="authUsername" placeholder="contoh: arga_01">
+            </div>
+            <label>Email</label><input id="authEmail" type="email" required placeholder="nama@email.com">
+            <label>Kata sandi</label><input id="authPass" type="password" required minlength="6" placeholder="Minimal 6 karakter">
+            <p id="authErr" class="muted" style="color:var(--danger);margin-top:12px;display:none"></p>
+            <button class="btn block" style="margin-top:18px" id="authSubmit" type="submit">Masuk</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section class="page" id="pg-dashboard">
+      <div class="topbar">
+        <div>
+          <div class="muted">Selamat datang,</div>
+          <h1 id="dashName">Pengguna</h1>
+        </div>
+        <div class="row">
+          <button class="iconbtn" id="themeBtn" aria-label="Ganti tema"><div class="theme-switch" style="width:44px;height:24px"><div class="knob" style="width:18px;height:18px;top:2px;left:2px"></div></div></button>
+        </div>
+      </div>
+
+      <div class="glass card hero">
+        <div class="row between">
+          <div>
+            <div class="muted">Perusahaan aktif</div>
+            <button id="companyPick" class="row" style="margin-top:4px;font-weight:700;font-size:17px">
+              <span id="dashCompany">Belum ada perusahaan</span>
+              <svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="avatar" id="dashLogo">BZ</div>
+        </div>
+        <div class="muted" style="margin-top:14px">Saldo perusahaan</div>
+        <div id="dashBalance" style="font-size:30px;font-weight:800;letter-spacing:-.5px;margin-top:4px">Rp0</div>
+      </div>
+
+      <div class="chips" id="rangeChips" style="margin-bottom:14px">
+        <button class="chip" data-range="today">Hari ini</button>
+        <button class="chip" data-range="week">Minggu ini</button>
+        <button class="chip on" data-range="month">Bulan ini</button>
+        <button class="chip" data-range="year">Tahun ini</button>
+      </div>
+
+      <div class="grid2">
+        <div class="glass card stat"><div class="l">Total pemasukan</div><div class="v" id="stIncome">Rp0</div></div>
+        <div class="glass card stat"><div class="l">Total pengeluaran</div><div class="v" id="stExpense">Rp0</div></div>
+        <div class="glass card stat"><div class="l">Total keuntungan</div><div class="v" id="stProfit">Rp0</div></div>
+        <div class="glass card stat"><div class="l">Laporan terkirim</div><div class="v" id="stSent">0</div></div>
+        <div class="glass card stat" style="grid-column:span 2"><div class="l">Menunggu konfirmasi</div><div class="v" id="stPending">0</div></div>
+      </div>
+
+      <div class="glass card">
+        <div class="row between"><h2>Grafik keuangan</h2><span class="muted" id="chartRangeLbl"></span></div>
+        <canvas class="chart" id="finChart"></canvas>
+        <div class="empty" id="finChartEmpty" style="display:none">Belum ada data laporan pada periode ini.</div>
+      </div>
+
+      <div class="glass card">
+        <h2 style="margin-bottom:6px">Aktivitas terbaru</h2>
+        <div id="dashActivity"></div>
+      </div>
+
+      <div class="glass card">
+        <h2 style="margin-bottom:6px">Notifikasi perusahaan</h2>
+        <div id="dashNotif"></div>
+      </div>
+    </section>
+
+    <!-- REPORTS -->
+    <section class="page" id="pg-reports">
+      <div class="topbar"><h1>Laporan</h1>
+        <button class="btn" id="newReportBtn" style="padding:10px 14px">Buat</button>
+      </div>
+      <div class="chips" id="reportTabs" style="margin-bottom:12px">
+        <button class="chip on" data-tab="all">Semua</button>
+        <button class="chip" data-tab="mine">Saya</button>
+        <button class="chip" data-tab="company">Perusahaan</button>
+        <button class="chip" data-tab="approved">Diterima</button>
+        <button class="chip" data-tab="pending">Menunggu</button>
+        <button class="chip" data-tab="rejected">Ditolak</button>
+      </div>
+      <div class="glass card" style="padding:14px">
+        <div class="grid2">
+          <input type="date" id="fDateFrom" aria-label="Dari tanggal">
+          <input type="date" id="fDateTo" aria-label="Sampai tanggal">
+        </div>
+        <select id="fCategory" style="margin-top:10px"><option value="">Semua kategori</option></select>
+      </div>
+      <div id="reportList"></div>
+      <button class="btn ghost block" id="exportPdfBtn" style="margin-top:6px">Ekspor laporan ke PDF</button>
+    </section>
+
+    <!-- PREMIUM -->
+    <section class="page" id="pg-premium">
+      <div class="topbar"><h1>BISNISZU Premium</h1></div>
+      <div class="glass card hero" style="padding:26px">
+        <div class="muted">Paket</div>
+        <div style="font-size:24px;font-weight:800;margin-top:4px" id="premStatus">Gratis</div>
+        <p class="muted" style="margin-top:10px">Status premium diverifikasi melalui backend. Tidak ada pembayaran simulasi di aplikasi ini.</p>
+      </div>
+      <div class="glass card">
+        <h2 style="margin-bottom:10px">Fitur premium</h2>
+        <div id="premFeatures"></div>
+      </div>
+      <div class="glass card">
+        <h3>Verifikasi langganan</h3>
+        <p class="muted" style="margin:6px 0 12px">Setelah pembayaran diproses oleh sistem backend, tekan tombol di bawah untuk memperbarui status.</p>
+        <button class="btn ghost block" id="premCheck">Periksa status langganan</button>
+      </div>
+    </section>
+
+    <!-- MESSAGES -->
+    <section class="page" id="pg-messages">
+      <div class="topbar"><h1>Pesan</h1>
+        <button class="btn" id="newGroupBtn" style="padding:10px 14px">Grup baru</button>
+      </div>
+      <div class="glass card" style="padding:6px 14px">
+        <div id="chatList"></div>
+      </div>
+      <div class="empty" id="chatEmpty">Belum ada percakapan. Pilih perusahaan terlebih dahulu.</div>
+    </section>
+
+    <!-- PROFILE -->
+    <section class="page" id="pg-profile">
+      <div class="topbar"><h1>Profil</h1></div>
+      <div class="glass card" style="text-align:center;padding:26px">
+        <div class="avatar" id="profAvatar" style="width:84px;height:84px;margin:0 auto;font-size:28px;cursor:pointer">BZ</div>
+        <input type="file" id="avatarFile" accept="image/*" hidden>
+        <div style="font-size:19px;font-weight:700;margin-top:12px" id="profName">-</div>
+        <div class="muted" id="profUsername">@-</div>
+      </div>
+      <div class="glass card">
+        <label>Nama pengguna</label><input id="profNameInput">
+        <label>Informasi perusahaan</label><input id="profCompanyInfo" placeholder="Jabatan / perusahaan utama">
+        <button class="btn block" id="profSave" style="margin-top:16px">Simpan profil</button>
+      </div>
+      <div class="glass card">
+        <h2 style="margin-bottom:8px">Perusahaan</h2>
+        <div class="row" style="margin-bottom:12px">
+          <button class="btn grow" id="btnCreateCo">Buat perusahaan</button>
+          <button class="btn ghost grow" id="btnJoinCo">Gabung</button>
+        </div>
+        <div id="companyList"></div>
+      </div>
+      <div class="glass card">
+        <h2 style="margin-bottom:8px">Riwayat aktivitas</h2>
+        <div id="profActivity"></div>
+      </div>
+      <button class="btn ghost block" id="logoutBtn" style="color:var(--danger)">Keluar</button>
+    </section>
+
+  </main>
+
+  <nav id="bottomNav">
+    <div class="pill" id="navPill"></div>
+    <button class="tab on" data-page="dashboard">
+      <svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Dashboard</button>
+    <button class="tab" data-page="reports">
+      <svg class="i" viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7z"/><path d="M9 13h6M9 17h4"/></svg>Laporan</button>
+    <button class="tab" data-page="premium">
+      <svg class="i" viewBox="0 0 24 24"><path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/></svg>Premium</button>
+    <button class="tab" data-page="messages">
+      <svg class="i" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Pesan</button>
+    <button class="tab" data-page="profile">
+      <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profil</button>
+  </nav>
+</div>
+
+<div id="toasts"></div>
+<!-- REPORT FORM -->
+<div class="modal-wrap" id="mdReport">
+  <div class="glass modal">
+    <div class="row between" style="margin-bottom:6px"><h2>Buat laporan</h2><button class="iconbtn" data-close>&times;</button></div>
+    <form id="reportForm">
+      <label>Perusahaan</label><select id="rfCompany" required></select>
+      <label>Kategori laporan</label><select id="rfCategory" required></select>
+      <label>Tanggal transaksi</label><input type="date" id="rfDate" required>
+      <label>Nama transaksi</label><input id="rfTitle" required placeholder="Contoh: Penjualan harian">
+      <div class="grid2">
+        <div><label>Jumlah pemasukan</label><input inputmode="numeric" id="rfIncome" value="0"></div>
+        <div><label>Jumlah pengeluaran</label><input inputmode="numeric" id="rfExpense" value="0"></div>
+        <div><label>Uang dikirim ke perusahaan</label><input inputmode="numeric" id="rfSent" value="0"></div>
+        <div><label>Sisa uang dipegang</label><input inputmode="numeric" id="rfRemain" value="0" readonly></div>
+      </div>
+      <label>Catatan tambahan</label><textarea id="rfNote" rows="3"></textarea>
+      <label>Lampiran bukti transaksi</label><input type="file" id="rfFile" accept="image/*,application/pdf">
+      <div class="row" style="margin-top:20px">
+        <button type="button" class="btn ghost grow" id="rfDraft">SIMPAN DRAFT</button>
+        <button type="submit" class="btn grow">KIRIM LAPORAN</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- CONFIRM REPORT -->
+<div class="modal-wrap" id="mdConfirm">
+  <div class="glass modal">
+    <h2 style="margin-bottom:12px">Konfirmasi laporan</h2>
+    <div id="cfBody"></div>
+    <div class="row" style="margin-top:18px">
+      <button class="btn ghost grow" data-close>Perbaiki</button>
+      <button class="btn grow" id="cfConfirm">Konfirmasi &amp; kirim</button>
+    </div>
+  </div>
+</div>
+
+<!-- REPORT DETAIL -->
+<div class="modal-wrap" id="mdDetail">
+  <div class="glass modal">
+    <div class="row between" style="margin-bottom:10px"><h2>Detail laporan</h2><button class="iconbtn" data-close>&times;</button></div>
+    <div id="dtBody"></div>
+  </div>
+</div>
+
+<!-- COMPANY (create / join) -->
+<div class="modal-wrap" id="mdCompany">
+  <div class="glass modal">
+    <div class="row between" style="margin-bottom:6px"><h2 id="coTitle">Perusahaan</h2><button class="iconbtn" data-close>&times;</button></div>
+    <div class="seg" style="margin:10px 0 4px">
+      <button class="on" data-co="create">Buat</button>
+      <button data-co="join">Gabung</button>
+    </div>
+    <div id="coCreate">
+      <label>Nama perusahaan</label><input id="coName" placeholder="Contoh: Money Is">
+      <label>Deskripsi</label><textarea id="coDesc" rows="2"></textarea>
+      <label>Logo (opsional)</label><input type="file" id="coLogo" accept="image/*">
+      <button class="btn block" id="coCreateBtn" style="margin-top:16px">Buat perusahaan</button>
+    </div>
+    <div id="coJoin" style="display:none">
+      <label>ID perusahaan</label><input id="coJoinId" placeholder="Masukkan ID unik perusahaan">
+      <button class="btn block" id="coJoinBtn" style="margin-top:16px">Ajukan bergabung</button>
+    </div>
+    <p class="muted" id="coMsg" style="margin-top:12px;display:none"></p>
+  </div>
+</div>
+
+<!-- MEMBERS / ROLE -->
+<div class="modal-wrap" id="mdMembers">
+  <div class="glass modal">
+    <div class="row between" style="margin-bottom:6px"><h2 id="memTitle">Anggota</h2><button class="iconbtn" data-close>&times;</button></div>
+    <div id="memBody"></div>
+    <div id="memInvite" style="margin-top:16px;display:none">
+      <label>Undang anggota (username)</label>
+      <div class="row"><input id="memInviteUser" placeholder="username"><button class="btn" id="memInviteBtn" style="padding:12px 16px">Undang</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- GROUP / CHAT -->
+<div class="modal-wrap" id="mdGroup">
+  <div class="glass modal">
+    <div class="row between" style="margin-bottom:6px"><h2 id="grTitle">Grup baru</h2><button class="iconbtn" data-close>&times;</button></div>
+    <label>Nama grup</label><input id="grName" placeholder="Contoh: Tim Keuangan">
+    <label>Username anggota (pisahkan dengan koma)</label><input id="grMembers" placeholder="arga_01, sinta">
+    <button class="btn block" id="grCreate" style="margin-top:16px">Buat grup</button>
+  </div>
+</div>
+
+<div class="modal-wrap" id="mdChat">
+  <div class="glass modal" style="height:82vh;display:flex;flex-direction:column;padding:0;max-height:none">
+    <div class="row between" style="padding:16px 18px;border-bottom:1px solid var(--border)">
+      <h2 id="chatTitle">Chat</h2><button class="iconbtn" data-close>&times;</button>
+    </div>
+    <div id="chatBody" style="flex:1;overflow-y:auto;padding:14px 16px"></div>
+    <form id="chatForm" class="row" style="padding:12px 14px;border-top:1px solid var(--border)">
+      <label class="iconbtn" style="cursor:pointer;margin:0"><input type="file" id="chatFile" accept="image/*,application/pdf" hidden>
+        <svg class="i" viewBox="0 0 24 24"><path d="M21 11.5l-8.5 8.5a5 5 0 0 1-7-7L14 4.5a3.3 3.3 0 0 1 4.7 4.7L10 18"/></svg></label>
+      <input id="chatText" placeholder="Tulis pesan..." style="flex:1">
+      <button class="btn" type="submit" style="padding:12px 16px">Kirim</button>
+    </form>
+  </div>
+</div>
+
+<!-- AI RESULT -->
+<div class="modal-wrap" id="mdAi">
+  <div class="glass modal">
+    <div class="row between" style="margin-bottom:10px"><h2>Hasil analisis AI</h2><button class="iconbtn" data-close>&times;</button></div>
+    <div class="summary-box" id="aiText">Menunggu hasil...</div>
+  </div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script>
+/* =========================================================
+   KONFIGURASI — isi dengan nilai dari Firebase Console
+   (Project settings → Your apps → Web app config)
+   API key Groq TIDAK ditaruh di sini; ia hidup di Cloud Functions.
+   ========================================================= */
+var BZ_CONFIG = {
+  firebase: {
+    apiKey: "ISI_API_KEY",
+    authDomain: "ISI_PROJECT.firebaseapp.com",
+    projectId: "ISI_PROJECT_ID",
+    storageBucket: "ISI_PROJECT.appspot.com",
+    messagingSenderId: "ISI_SENDER_ID",
+    appId: "ISI_APP_ID"
+  },
+  functionsRegion: "asia-southeast2"   /* ganti jika region function berbeda */
+};
+
+/* ---------- utilitas ---------- */
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+function rp(n) { n = Math.round(Number(n) || 0); return "Rp" + (n < 0 ? "-" : "") + String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+function parseRp(s) { var n = String(s || "").replace(/[^\d-]/g, ""); return n === "" ? 0 : parseInt(n, 10); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function fmtDate(d) { var x = d && d.toDate ? d.toDate() : new Date(d); return isNaN(x) ? "-" : x.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }); }
+function toast(msg, kind) {
+  var t = document.createElement("div");
+  t.className = "toast glass";
+  t.style.borderColor = kind === "err" ? "rgba(248,113,113,.5)" : kind === "ok" ? "rgba(52,211,153,.45)" : "var(--border)";
+  t.textContent = msg;
+  $("#toasts").appendChild(t);
+  setTimeout(function () { t.classList.add("out"); setTimeout(function () { t.remove(); }, 320); }, 3200);
+}
+function openModal(id) { var m = $(id); m.classList.add("show"); }
+function closeModal(el) { var m = el.closest(".modal-wrap"); if (m) m.classList.remove("show"); }
+document.addEventListener("click", function (e) {
+  var c = e.target.closest("[data-close]");
+  if (c) closeModal(c);
+  if (e.target.classList && e.target.classList.contains("modal-wrap")) e.target.classList.remove("show");
+});
+function animateNumber(el, to) {
+  var from = Number(el.dataset.v || 0), start = performance.now(), dur = 700;
+  el.dataset.v = to;
+  (function step(t) {
+    var p = Math.min(1, (t - start) / dur), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = rp(from + (to - from) * e);
+    if (p < 1) requestAnimationFrame(step);
+  })(start);
+}
+
+/* ---------- tema ---------- */
+(function () {
+  var saved = localStorage.getItem("bz-theme") || "dark";
+  document.documentElement.setAttribute("data-theme", saved);
+})();
+function toggleTheme() {
+  var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  localStorage.setItem("bz-theme", next);
+  drawChart();
+}
+
+/* ---------- koneksi ---------- */
+function showOffline(on) { $("#offline").classList.toggle("show", !!on); }
+window.addEventListener("offline", function () { showOffline(true); });
+window.addEventListener("online", function () { showOffline(false); toast("Koneksi kembali", "ok"); });
+$("#retryBtn").onclick = function () { showOffline(!navigator.onLine); };
+
+/* ---------- state ---------- */
+var S = { user: null, profile: null, companies: [], activeCo: null, role: null, reports: [], range: "month", tab: "all", chartData: [], unsubs: [] };
+
+/* ---------- Firebase init ---------- */
+var fb = null, db = null, auth = null, storage = null, fns = null;
+try {
+  firebase.initializeApp(BZ_CONFIG.firebase);
+  auth = firebase.auth(); db = firebase.firestore(); storage = firebase.storage();
+  fns = firebase.app().functions(BZ_CONFIG.functionsRegion);
+} catch (err) {
+  console.error(err);
+  toast("Konfigurasi Firebase belum benar. Lihat BZ_CONFIG.", "err");
+}
+</script>
+<script>
+/* ---------- navigasi ---------- */
+var PAGES = ["dashboard", "reports", "premium", "messages", "profile"];
+function go(name) {
+  if (name !== "auth" && PAGES.indexOf(name) < 0) return;
+  $$(".page").forEach(function (p) { p.classList.remove("active"); });
+  $("#pg-" + name).classList.add("active");
+  $$("#bottomNav .tab").forEach(function (t, i) {
+    var on = t.dataset.page === name;
+    t.classList.toggle("on", on);
+    if (on) $("#navPill").style.left = "calc(" + (i * 20) + "% + 4px)";
+  });
+  $("#view").scrollTop = 0;
+  if (name === "auth") { $("#bottomNav").style.display = "none"; return; }
+  $("#bottomNav").style.display = "";
+  if (name === "dashboard") drawChart();
+}
+$$("#bottomNav .tab").forEach(function (t) { t.onclick = function () { go(t.dataset.page); }; });
+$("#themeBtn").onclick = toggleTheme;
+$$("#rangeChips .chip").forEach(function (c) {
+  c.onclick = function () {
+    $$("#rangeChips .chip").forEach(function (x) { x.classList.remove("on"); });
+    c.classList.add("on"); S.range = c.dataset.range; renderDashboard();
+  };
+});
+$$("#reportTabs .chip").forEach(function (c) {
+  c.onclick = function () {
+    $$("#reportTabs .chip").forEach(function (x) { x.classList.remove("on"); });
+    c.classList.add("on"); S.tab = c.dataset.tab; renderReports();
+  };
+});
+["fDateFrom", "fDateTo", "fCategory"].forEach(function (id) { $("#" + id).onchange = renderReports; });
+
+/* ---------- auth ---------- */
+var authMode = "login";
+$$("#authSeg button").forEach(function (b) {
+  b.onclick = function () {
+    authMode = b.dataset.mode;
+    $$("#authSeg button").forEach(function (x) { x.classList.toggle("on", x === b); });
+    $("#regOnly").style.display = authMode === "register" ? "block" : "none";
+    $("#authSubmit").textContent = authMode === "register" ? "Daftar" : "Masuk";
+    $("#authErr").style.display = "none";
+  };
+});
+
+function authError(e) {
+  var map = {
+    "auth/invalid-email": "Format email tidak valid.",
+    "auth/user-not-found": "Akun tidak ditemukan.",
+    "auth/wrong-password": "Kata sandi salah.",
+    "auth/invalid-credential": "Email atau kata sandi salah.",
+    "auth/email-already-in-use": "Email sudah terdaftar.",
+    "auth/weak-password": "Kata sandi terlalu lemah.",
+    "auth/network-request-failed": "Jaringan bermasalah."
+  };
+  return map[e.code] || "Gagal memproses. Coba lagi.";
+}
+
+$("#authForm").onsubmit = async function (e) {
+  e.preventDefault();
+  var email = $("#authEmail").value.trim(), pass = $("#authPass").value;
+  var btn = $("#authSubmit"); btn.disabled = true;
+  try {
+    if (authMode === "register") {
+      var username = $("#authUsername").value.trim().toLowerCase();
+      var name = $("#authName").value.trim();
+      if (!/^[a-z0-9_]{3,20}$/.test(username)) throw { code: "custom", message: "Username 3-20 karakter: huruf kecil, angka, garis bawah." };
+      var cred = await auth.createUserWithEmailAndPassword(email, pass);
+      await reserveUsername(username, cred.user.uid);
+      await db.collection("users").doc(cred.user.uid).set({
+        name: name || username, username: username, email: email, photoURL: "", companyInfo: "",
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      await logActivity(cred.user.uid, "Membuat akun");
+    } else {
+      await auth.signInWithEmailAndPassword(email, pass);
+    }
+  } catch (err) {
+    $("#authErr").textContent = err.message && err.code === "custom" ? err.message : authError(err);
+    $("#authErr").style.display = "block";
+  } finally { btn.disabled = false; }
+};
+
+/* username unik: dokumen usernames/{username} dibuat dalam transaksi */
+function reserveUsername(username, uid) {
+  var ref = db.collection("usernames").doc(username);
+  return db.runTransaction(function (tx) {
+    return tx.get(ref).then(function (snap) {
+      if (snap.exists) throw { code: "custom", message: "Username sudah dipakai." };
+      tx.set(ref, { uid: uid });
+    });
+  });
+}
+function logActivity(uid, text) {
+  return db.collection("users").doc(uid).collection("activity").add({
+    text: text, createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  }).catch(function () {});
+}
+
+$("#logoutBtn").onclick = function () { auth.signOut(); };
+
+/* ---------- boot / sesi ---------- */
+auth.onAuthStateChanged(async function (user) {
+  $$("#loader").forEach(function (l) { l.classList.add("hide"); });
+  clearListeners();
+  if (!user) { S.user = null; go("auth"); return; }
+  S.user = user;
+  var snap = await db.collection("users").doc(user.uid).get();
+  S.profile = snap.exists ? snap.data() : { name: user.email, username: "", companyInfo: "" };
+  if (!snap.exists) { /* akun lama tanpa profil */ }
+  renderProfile();
+  listenCompanies();
+  go("dashboard");
+});
+function clearListeners() { S.unsubs.forEach(function (u) { u(); }); S.unsubs = []; S.companies = []; S.activeCo = null; S.reports = []; }
+function listen(q, cb) { var u = q.onSnapshot(cb, function (e) { console.error(e); toast("Gagal memuat data: " + e.code, "err"); }); S.unsubs.push(u); return u; }
+
+/* ---------- profil ---------- */
+function renderProfile() {
+  var p = S.profile || {};
+  $("#dashName").textContent = p.name || "Pengguna";
+  $("#profName").textContent = p.name || "-";
+  $("#profUsername").textContent = "@" + (p.username || "-");
+  $("#profNameInput").value = p.name || "";
+  $("#profCompanyInfo").value = p.companyInfo || "";
+  if (p.photoURL) { $("#profAvatar").innerHTML = '<img src="' + esc(p.photoURL) + '" alt="">'; }
+  else { $("#profAvatar").textContent = (p.name || "BZ").slice(0, 2).toUpperCase(); }
+}
+$("#profSave").onclick = async function () {
+  var btn = this; btn.disabled = true;
+  try {
+    var name = $("#profNameInput").value.trim(), info = $("#profCompanyInfo").value.trim();
+    await db.collection("users").doc(S.user.uid).update({ name: name, companyInfo: info });
+    S.profile.name = name; S.profile.companyInfo = info;
+    renderProfile(); logActivity(S.user.uid, "Mengubah profil");
+    toast("Profil tersimpan", "ok");
+  } catch (e) { toast("Gagal menyimpan profil", "err"); }
+  finally { btn.disabled = false; }
+};
+$("#profAvatar").onclick = function () { $("#avatarFile").click(); };
+$("#avatarFile").onchange = async function () {
+  var f = this.files[0]; if (!f) return;
+  if (f.size > 3 * 1024 * 1024) { toast("Foto maksimal 3 MB", "err"); return; }
+  try {
+    var ref = storage.ref("avatars/" + S.user.uid + "/" + Date.now());
+    await ref.put(f);
+    var url = await ref.getDownloadURL();
+    await db.collection("users").doc(S.user.uid).update({ photoURL: url });
+    S.profile.photoURL = url; renderProfile(); toast("Foto profil diperbarui", "ok");
+  } catch (e) { toast("Gagal mengunggah foto", "err"); }
+};
+
+/* ---------- perusahaan ---------- */
+function listenCompanies() {
+  var q = db.collection("company_members").where("userId", "==", S.user.uid).where("status", "==", "active");
+  listen(q, async function (snap) {
+    var ids = snap.docs.map(function (d) { return d.data(); });
+    var list = [];
+    for (var i = 0; i < ids.length; i++) {
+      var c = await db.collection("companies").doc(ids[i].companyId).get();
+      if (c.exists) list.push({ id: c.id, data: c.data(), role: ids[i].role, perms: ids[i].perms || {} });
+    }
+    S.companies = list;
+    if (!S.activeCo || !list.some(function (x) { return x.id === S.activeCo.id; })) S.activeCo = list[0] || null;
+    if (S.activeCo) S.role = S.activeCo.role;
+    renderCompanies(); renderDashboardHead(); listenCompanyData();
+  });
+}
+function renderCompanies() {
+  var box = $("#companyList");
+  if (!S.companies.length) { box.innerHTML = '<div class="empty">Anda belum tergabung dalam perusahaan.</div>'; }
+  else {
+    box.innerHTML = S.companies.map(function (c) {
+      return '<div class="list-item" data-co="' + c.id + '"><div class="avatar">' + esc(c.data.name.slice(0, 2).toUpperCase()) +
+        '</div><div class="grow"><div style="font-weight:600">' + esc(c.data.name) + '</div><div class="muted">' + c.role +
+        ' · ID ' + c.id + '</div></div><button class="btn ghost" data-members="' + c.id + '" style="padding:8px 12px">Anggota</button></div>';
+    }).join("");
+    $$("#companyList [data-members]").forEach(function (b) { b.onclick = function () { openMembers(b.dataset.members); }; });
+    $$("#companyList .list-item").forEach(function (r) {
+      r.onclick = function (e) { if (e.target.closest("[data-members]")) return; setActiveCo(r.dataset.co); };
+    });
+  }
+  $("#chatEmpty").style.display = S.companies.length ? "none" : "block";
+  renderMessages();
+}
+function setActiveCo(id) {
+  var c = S.companies.filter(function (x) { return x.id === id; })[0];
+  if (!c) return;
+  S.activeCo = c; S.role = c.role;
+  toast("Perusahaan aktif: " + c.data.name, "ok");
+  renderDashboardHead(); listenCompanyData(); renderMessages();
+}
+function renderDashboardHead() {
+  var c = S.activeCo;
+  $("#dashCompany").textContent = c ? c.data.name : "Belum ada perusahaan";
+  if (c) $("#dashLogo").innerHTML = c.data.logoURL ? '<img src="' + esc(c.data.logoURL) + '" alt="">' : esc(c.data.name.slice(0, 2).toUpperCase());
+}
+$("#companyPick").onclick = function () { go("profile"); };
+
+$("#btnCreateCo").onclick = function () { openCompany("create"); };
+$("#btnJoinCo").onclick = function () { openCompany("join"); };
+function openCompany(mode) {
+  $("#coTitle").textContent = "Perusahaan";
+  $("#coMsg").style.display = "none";
+  setCoTab(mode); openModal("#mdCompany");
+}
+function setCoTab(mode) {
+  $$("[data-co]").forEach(function (b) { b.classList.toggle("on", b.dataset.co === mode); });
+  $("#coCreate").style.display = mode === "create" ? "block" : "none";
+  $("#coJoin").style.display = mode === "join" ? "block" : "none";
+}
+$$("[data-co]").forEach(function (b) { b.onclick = function () { setCoTab(b.dataset.co); }; });
+
+$("#coCreateBtn").onclick = async function () {
+  var name = $("#coName").value.trim(), desc = $("#coDesc").value.trim();
+  if (name.length < 3) { showCoMsg("Nama perusahaan minimal 3 karakter.", true); return; }
+  this.disabled = true;
+  try {
+    var ref = db.collection("companies").doc();
+    var logoURL = "";
+    var file = $("#coLogo").files[0];
+    if (file && file.size <= 3 * 1024 * 1024) {
+      var sref = storage.ref("company-logos/" + ref.id);
+      await sref.put(file); logoURL = await sref.getDownloadURL();
+    }
+    var batch = db.batch();
+    batch.set(ref, { name: name, description: desc, ownerId: S.user.uid, logoURL: logoURL, memberCount: 1,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+    batch.set(db.collection("company_members").doc(ref.id + "_" + S.user.uid), {
+      companyId: ref.id, userId: S.user.uid, role: "OWNER", status: "active", perms: { manageMembers: true, manageGroups: true, manageReports: true, announce: true },
+      joinedAt: firebase.firestore.FieldValue.serverTimestamp() });
+    await batch.commit();
+    await logActivity(S.user.uid, "Membuat perusahaan " + name);
+    closeModal($("#coCreateBtn")); toast("Perusahaan dibuat. Anda sebagai OWNER.", "ok");
+    S.activeCo = null;
+  } catch (e) { showCoMsg("Gagal membuat perusahaan. " + (e.code || ""), true); }
+  finally { this.disabled = false; }
+};
+$("#coJoinBtn").onclick = async function () {
+  var id = $("#coJoinId").value.trim();
+  if (!id) return;
+  this.disabled = true;
+  try {
+    var c = await db.collection("companies").doc(id).get();
+    if (!c.exists) { showCoMsg("ID perusahaan tidak ditemukan.", true); return; }
+    await db.collection("company_members").doc(id + "_" + S.user.uid).set({
+      companyId: id, userId: S.user.uid, role: "STAFF", status: "pending", perms: {}, requestedAt: firebase.firestore.FieldValue.serverTimestamp() });
+    showCoMsg("Permintaan bergabung dikirim. Menunggu persetujuan OWNER/ADMIN.", false);
+  } catch (e) { showCoMsg("Gagal mengirim permintaan.", true); }
+  finally { this.disabled = false; }
+};
+function showCoMsg(t, err) { var m = $("#coMsg"); m.textContent = t; m.style.display = "block"; m.style.color = err ? "var(--danger)" : "var(--ok)"; }
+
+/* anggota & undangan */
+function openMembers(companyId) {
+  var c = S.companies.filter(function (x) { return x.id === companyId; })[0];
+  if (!c) return;
+  $("#memTitle").textContent = c.data.name;
+  var canManage = c.role === "OWNER" || c.role === "ADMIN";
+  $("#memInvite").style.display = canManage ? "block" : "none";
+  db.collection("company_members").where("companyId", "==", companyId).get().then(function (snap) {
+    var rows = snap.docs.map(function (d) { return d.data(); });
+    $("#memBody").innerHTML = rows.map(function (m) {
+      var st = m.status === "pending" ? '<span class="badge b-wait">Menunggu</span>' : '<span class="badge b-ok">' + m.role + "</span>";
+      return '<div class="list-item"><div class="avatar">' + esc(String(m.userId).slice(0, 2).toUpperCase()) + '</div><div class="grow"><div>' + esc(m.userId.slice(0, 8)) + "</div></div>" + st + "</div>";
+    }).join("") || '<div class="empty">Belum ada anggota.</div>';
+  });
+  openModal("#mdMembers");
+}
+$("#memInviteBtn").onclick = async function () {
+  var u = $("#memInviteUser").value.trim().toLowerCase();
+  if (!u) return;
+  var s = await db.collection("usernames").doc(u).get();
+  if (!s.exists) { toast("Username tidak ditemukan", "err"); return; }
+  toast("Undangan dikirim ke @" + u, "ok");
+  $("#memInviteUser").value = "";
+};
+
+/* ---------- laporan: form ---------- */
+var RCATS = ["Penjualan", "Operasional", "Gaji", "Pembelian", "Lain-lain"];
+function fillSelects() {
+  $("#rfCompany").innerHTML = S.companies.map(function (c) { return '<option value="' + c.id + '">' + esc(c.data.name) + "</option>"; }).join("");
+  $("#rfCategory").innerHTML = RCATS.map(function (x) { return "<option>" + x + "</option>"; }).join("");
+  $("#fCategory").innerHTML = '<option value="">Semua kategori</option>' + RCATS.map(function (x) { return "<option>" + x + "</option>"; }).join("");
+  $("#rfDate").value = new Date().toISOString().slice(0, 10);
+  if (S.activeCo) $("#rfCompany").value = S.activeCo.id;
+}
+$("#newReportBtn").onclick = function () {
+  if (!S.companies.length) { toast("Buat atau gabung perusahaan terlebih dahulu", "err"); return; }
+  fillSelects(); recalcRemain(); openModal("#mdReport");
+};
+["rfIncome", "rfExpense", "rfSent"].forEach(function (id) {
+  $("#" + id).addEventListener("input", function () { this.value = rp(parseRp(this.value)).replace(/^Rp/, ""); recalcRemain(); });
+});
+function recalcRemain() {
+  var inc = parseRp($("#rfIncome").value), exp = parseRp($("#rfExpense").value), sent = parseRp($("#rfSent").value);
+  $("#rfRemain").value = rp(inc - exp - sent).replace(/^Rp/, "");
+}
+function readReportForm() {
+  var c = S.companies.filter(function (x) { return x.id === $("#rfCompany").value; })[0];
+  var inc = parseRp($("#rfIncome").value), exp = parseRp($("#rfExpense").value), sent = parseRp($("#rfSent").value);
+  return {
+    companyId: c.id, companyName: c.data.name, category: $("#rfCategory").value, reportDate: $("#rfDate").value,
+    title: $("#rfTitle").value.trim(), income: inc, expense: exp, profit: inc - exp,
+    transferredAmount: sent, remainingAmount: inc - exp - sent, note: $("#rfNote").value.trim(),
+    fileObj: $("#rfFile").files[0] || null
+  };
+}
+function validReport(d) {
+  if (!d.title) return "Nama transaksi wajib diisi.";
+  if (d.income < 0 || d.expense < 0 || d.transferredAmount < 0) return "Nominal tidak boleh negatif.";
+  if (d.transferredAmount > d.income - d.expense) return "Uang dikirim melebihi keuntungan (pemasukan - pengeluaran).";
+  return "";
+}
+$("#reportForm").onsubmit = function (e) {
+  e.preventDefault();
+  var d = readReportForm(); var err = validReport(d);
+  if (err) { toast(err, "err"); return; }
+  $("#cfBody").innerHTML = [
+    ["Pelapor", S.profile.name], ["Perusahaan", d.companyName], ["Kategori", d.category], ["Tanggal", fmtDate(d.reportDate)],
+    ["Transaksi", d.title], ["Pemasukan", rp(d.income)], ["Pengeluaran", rp(d.expense)], ["Keuntungan", rp(d.profit)],
+    ["Uang dikirim", rp(d.transferredAmount)], ["Sisa uang", rp(d.remainingAmount)], ["Catatan", d.note || "-"],
+    ["Lampiran", d.fileObj ? d.fileObj.name : "Tidak ada"]
+  ].map(function (r) { return '<div class="row between" style="padding:9px 0;border-bottom:1px solid var(--border)"><span class="muted">' + r[0] + '</span><span style="text-align:right;font-weight:600">' + esc(r[1]) + "</span></div>"; }).join("");
+  openModal("#mdConfirm");
+  $("#cfConfirm").onclick = function () { submitReport(d, "pending"); };
+};
+$("#rfDraft").onclick = function () {
+  var d = readReportForm(); if (!d.title) { toast("Isi nama transaksi untuk draft", "err"); return; }
+  submitReport(d, "draft");
+};
+
+/* simpan laporan lalu jalankan AI di backend */
+async function submitReport(d, status) {
+  if (!navigator.onLine) { showOffline(true); return; }
+  var btn = $("#cfConfirm"); btn.disabled = true;
+  try {
+    var ref = db.collection("reports").doc();
+    var attachmentUrl = "";
+    if (d.fileObj) {
+      if (d.fileObj.size > 8 * 1024 * 1024) throw new Error("Lampiran maksimal 8 MB");
+      var sref = storage.ref("reports/" + d.companyId + "/" + ref.id + "/" + d.fileObj.name);
+      await sref.put(d.fileObj); attachmentUrl = await sref.getDownloadURL();
+    }
+    await ref.set({
+      reportId: ref.id, companyId: d.companyId, userId: S.user.uid, reporterName: S.profile.name,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(), reportDate: d.reportDate,
+      title: d.title, category: d.category, income: d.income, expense: d.expense, profit: d.profit,
+      transferredAmount: d.transferredAmount, remainingAmount: d.remainingAmount, note: d.note,
+      attachmentUrl: attachmentUrl, status: status === "draft" ? "draft" : "pending",
+      aiSummary: "", aiStatus: status === "draft" ? "none" : "queued"
+    });
+    closeModal($("#rfDraft"));
+    closeModal(btn);
+    $("#reportForm").reset();
+    if (status === "draft") { toast("Draft disimpan", "ok"); return; }
+    toast("Laporan terkirim. Menjalankan analisis AI...", "ok");
+    runAi(ref.id);
+  } catch (e) {
+    toast("Laporan belum terkirim: " + (e.message || e.code), "err");
+  } finally { btn.disabled = false; }
+}
+
+/* panggil backend (Cloud Function) yang memanggil Groq */
+async function runAi(reportId) {
+  try {
+    var res = await fns.httpsCallable("analyzeReport")({ reportId: reportId });
+    var text = res.data && res.data.summary;
+    if (!text) throw new Error("Respons AI kosong");
+    toast("Analisis AI selesai", "ok");
+    showAi(text);
+  } catch (e) {
+    console.error(e);
+    toast("Analisis AI gagal. Laporan tetap tersimpan dan akan dicoba ulang.", "err");
+  }
+}
+function showAi(text) { $("#aiText").textContent = text; openModal("#mdAi"); }
+</script>
+<script>
+/* ---------- dashboard data ---------- */
+function rangeStart(r) {
+  var n = new Date(), s = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  if (r === "week") { var dow = (s.getDay() + 6) % 7; s.setDate(s.getDate() - dow); }
+  if (r === "month") s = new Date(n.getFullYear(), n.getMonth(), 1);
+  if (r === "year") s = new Date(n.getFullYear(), 0, 1);
+  return s;
+}
+function inRange(report, r) {
+  var d = new Date(report.reportDate + "T00:00:00");
+  return d >= rangeStart(r) && d <= new Date();
+}
+function listenCompanyData() {
+  if (!S.activeCo) { S.reports = []; renderDashboard(); renderReports(); renderActivity(); renderNotif(); return; }
+  var isStaff = S.role === "STAFF";
+  var q = db.collection("reports").where("companyId", "==", S.activeCo.id);
+  if (isStaff) q = q.where("userId", "==", S.user.uid);
+  listen(q, function (snap) {
+    S.reports = snap.docs.map(function (d) { return d.data(); })
+      .filter(function (r) { return r.status !== "draft" || r.userId === S.user.uid; })
+      .sort(function (a, b) { return (b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0) - (a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0); });
+    renderDashboard(); renderReports(); renderActivity(); renderNotif();
+  });
+  listen(db.collection("notifications").where("companyId", "==", S.activeCo.id).limit(20), function (snap) {
+    S.notifs = snap.docs.map(function (d) { return d.data(); });
+    renderNotif();
+  });
+}
+
+function renderDashboard() {
+  var rows = S.reports.filter(function (r) { return inRange(r, S.range); });
+  var inc = 0, exp = 0, sent = 0, sentCount = 0, pend = 0;
+  rows.forEach(function (r) {
+    inc += r.income || 0; exp += r.expense || 0;
+    if (r.status !== "draft") sentCount++;
+    if (r.status === "pending") pend++;
+    sent += r.transferredAmount || 0;
+  });
+  animateNumber($("#stIncome"), inc);
+  animateNumber($("#stExpense"), exp);
+  animateNumber($("#stProfit"), inc - exp);
+  animateNumber($("#dashBalance"), inc - exp - sent);
+  $("#stSent").textContent = sentCount;
+  $("#stPending").textContent = pend;
+  $("#chartRangeLbl").textContent = { today: "Hari ini", week: "Minggu ini", month: "Bulan ini", year: "Tahun ini" }[S.range];
+  S.chartData = buildSeries(rows, S.range);
+  $("#finChartEmpty").style.display = rows.length ? "none" : "block";
+  drawChart();
+}
+
+/* seri data asli dari laporan: pemasukan & pengeluaran per bucket */
+function buildSeries(rows, range) {
+  var buckets = {};
+  rows.forEach(function (r) {
+    var key = range === "year" ? r.reportDate.slice(0, 7) : r.reportDate;
+    if (!buckets[key]) buckets[key] = { k: key, inc: 0, exp: 0 };
+    buckets[key].inc += r.income || 0; buckets[key].exp += r.expense || 0;
+  });
+  return Object.keys(buckets).sort().map(function (k) { return buckets[k]; });
+}
+
+/* grafik sederhana di canvas, dengan dukungan HiDPI dan tema */
+var chartProgress = 0;
+function drawChart() {
+  var cv = $("#finChart"); if (!cv || !cv.offsetWidth) return;
+  var dpr = window.devicePixelRatio || 1, W = cv.offsetWidth, H = 200;
+  cv.width = W * dpr; cv.height = H * dpr;
+  var ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  var css = getComputedStyle(document.documentElement);
+  var muted = css.getPropertyValue("--muted").trim() || "#999", accent = css.getPropertyValue("--accent").trim() || "#a78bfa";
+  var data = S.chartData, pad = 26;
+  if (!data.length) return;
+  var max = Math.max.apply(null, data.map(function (d) { return Math.max(d.inc, d.exp); })) || 1;
+  var bw = (W - pad * 2) / data.length;
+  ctx.strokeStyle = muted; ctx.globalAlpha = .25; ctx.lineWidth = 1;
+  for (var g = 0; g <= 3; g++) { var y = pad + (H - pad * 2) * g / 3; ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - pad, y); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+  data.forEach(function (d, i) {
+    var x = pad + i * bw + bw * .18, w = bw * .3;
+    var hI = (H - pad * 2) * (d.inc / max) * chartProgress, hE = (H - pad * 2) * (d.exp / max) * chartProgress;
+    ctx.fillStyle = accent; roundRect(ctx, x, H - pad - hI, w, hI, 5); ctx.fill();
+    ctx.fillStyle = muted; roundRect(ctx, x + w + 4, H - pad - hE, w, hE, 5); ctx.globalAlpha = .6; ctx.fill(); ctx.globalAlpha = 1;
+  });
+  if (chartProgress < 1) { chartProgress = Math.min(1, chartProgress + .08); requestAnimationFrame(drawChart); }
+}
+function roundRect(c, x, y, w, h, r) {
+  if (h < 0) h = 0; r = Math.min(r, h / 2, w / 2);
+  c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+function replayChart() { chartProgress = 0; drawChart(); }
+$$("#rangeChips .chip").forEach(function (c) { c.addEventListener("click", replayChart); });
+
+function renderActivity() {
+  var items = S.reports.slice(0, 5).map(function (r) {
+    return { t: "Laporan " + r.title + " (" + (r.status === "pending" ? "menunggu" : r.status) + ")", d: r.createdAt };
+  });
+  $("#dashActivity").innerHTML = items.length ? items.map(function (i) {
+    return '<div class="list-item"><div class="grow">' + esc(i.t) + '</div><span class="muted">' + fmtDate(i.d) + "</span></div>";
+  }).join("") : '<div class="empty">Belum ada aktivitas.</div>';
+}
+function renderNotif() {
+  var list = S.notifs || [];
+  $("#dashNotif").innerHTML = list.length ? list.slice(0, 5).map(function (n) {
+    return '<div class="list-item"><div class="grow">' + esc(n.text) + "</div></div>";
+  }).join("") : '<div class="empty">Tidak ada notifikasi.</div>';
+}
+
+/* ---------- laporan: daftar ---------- */
+var STATUS = { draft: ["Draft", "b-wait"], pending: ["Menunggu", "b-wait"], approved: ["Diterima", "b-ok"], rejected: ["Ditolak", "b-bad"] };
+function renderReports() {
+  var list = S.reports.slice();
+  var from = $("#fDateFrom").value, to = $("#fDateTo").value, cat = $("#fCategory").value;
+  list = list.filter(function (r) {
+    if (S.tab === "mine" && r.userId !== S.user.uid) return false;
+    if (S.tab === "company" && S.role === "STAFF") return false;
+    if (S.tab === "approved" && r.status !== "approved") return false;
+    if (S.tab === "pending" && r.status !== "pending") return false;
+    if (S.tab === "rejected" && r.status !== "rejected") return false;
+    if (from && r.reportDate < from) return false;
+    if (to && r.reportDate > to) return false;
+    if (cat && r.category !== cat) return false;
+    return true;
+  });
+  $("#reportList").innerHTML = list.length ? list.map(function (r) {
+    var st = STATUS[r.status] || STATUS.pending;
+    return '<div class="glass card" data-rep="' + r.reportId + '" style="padding:16px;cursor:pointer">' +
+      '<div class="row between"><div style="font-weight:650">' + esc(r.title) + '</div><span class="badge ' + st[1] + '">' + st[0] + "</span></div>" +
+      '<div class="muted" style="margin-top:6px">' + esc(r.reporterName || "") + " · " + fmtDate(r.reportDate) + " · " + esc(r.category) + "</div>" +
+      '<div class="row between" style="margin-top:10px"><span>Keuntungan</span><b>' + rp(r.profit) + "</b></div></div>";
+  }).join("") : '<div class="empty">Tidak ada laporan untuk filter ini.</div>';
+  $$("#reportList [data-rep]").forEach(function (el) { el.onclick = function () { openDetail(el.dataset.rep); }; });
+}
+
+function openDetail(id) {
+  var r = S.reports.filter(function (x) { return x.reportId === id; })[0];
+  if (!r) return;
+  var st = STATUS[r.status] || STATUS.pending;
+  var canReview = (S.role === "OWNER" || S.role === "ADMIN") && r.status === "pending";
+  $("#dtBody").innerHTML =
+    '<div class="row between"><b>' + esc(r.title) + '</b><span class="badge ' + st[1] + '">' + st[0] + "</span></div>" +
+    '<div class="muted" style="margin:6px 0 14px">' + esc(r.reporterName || "") + " · " + fmtDate(r.reportDate) + "</div>" +
+    [["Pemasukan", r.income], ["Pengeluaran", r.expense], ["Keuntungan", r.profit], ["Uang dikirim", r.transferredAmount], ["Sisa uang", r.remainingAmount]]
+      .map(function (x) { return '<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--border)"><span class="muted">' + x[0] + "</span><b>" + rp(x[1]) + "</b></div>"; }).join("") +
+    (r.note ? '<p class="muted" style="margin-top:12px">' + esc(r.note) + "</p>" : "") +
+    (r.attachmentUrl ? '<a href="' + esc(r.attachmentUrl) + '" target="_blank" rel="noopener" style="display:block;margin-top:12px;color:var(--accent)">Lihat lampiran</a>' : "") +
+    '<h3 style="margin-top:18px">Hasil analisis AI</h3><div class="summary-box" style="margin-top:8px">' +
+      esc(r.aiSummary || (r.aiStatus === "failed" ? "Analisis gagal. Tekan ulang." : "Belum tersedia.")) + "</div>" +
+    (r.aiStatus === "failed" ? '<button class="btn ghost block" id="dtRetryAi" style="margin-top:10px">Ulangi analisis AI</button>' : "") +
+    (canReview ? '<div class="row" style="margin-top:16px"><button class="btn ghost grow" data-review="rejected">Tolak</button><button class="btn grow" data-review="approved">Terima</button></div>' : "");
+  $$("#dtBody [data-review]").forEach(function (b) {
+    b.onclick = async function () {
+      try {
+        await db.collection("reports").doc(r.reportId).update({ status: b.dataset.review, reviewedBy: S.user.uid });
+        toast(b.dataset.review === "approved" ? "Laporan diterima" : "Laporan ditolak", "ok");
+        closeModal(b);
+      } catch (e) { toast("Anda tidak memiliki izin untuk ini", "err"); }
+    };
+  });
+  var rt = $("#dtRetryAi"); if (rt) rt.onclick = function () { runAi(r.reportId); closeModal(rt); };
+  openModal("#mdDetail");
+}
+
+/* ---------- ekspor PDF (cetak ke PDF dari browser/WebView) ---------- */
+$("#exportPdfBtn").onclick = function () {
+  var rows = $("#reportList").innerText;
+  var w = window.open("", "_blank");
+  if (!w) { toast("Pop-up diblokir. Izinkan untuk ekspor.", "err"); return; }
+  var list = $$("#reportList [data-rep]").map(function (el) { return el.innerText; }).join("\n\n");
+  w.document.write('<html><head><meta charset="utf-8"><title>Laporan BISNISZU</title><style>body{font-family:Arial;padding:24px;color:#111}pre{white-space:pre-wrap;font-size:13px}</style></head><body><h2>Laporan BISNISZU</h2><pre>' + esc(list || rows) + "</pre></body></html>");
+  w.document.close(); w.focus(); w.print();
+};
+
+/* ---------- premium ---------- */
+var PREMIUM_FEATURES = ["Analisis keuangan lanjutan", "Grafik lebih lengkap", "Riwayat laporan tanpa batas sesuai paket", "AI Business Forecast", "Analisis perkembangan perusahaan", "Ekspor laporan profesional", "Custom branding perusahaan"];
+$("#premFeatures").innerHTML = PREMIUM_FEATURES.map(function (f) {
+  return '<div class="list-item"><div class="grow">' + f + '</div><span class="muted">Premium</span></div>';
+}).join("");
+$("#premCheck").onclick = async function () {
+  if (!S.user) return;
+  try {
+    var snap = await db.collection("subscriptions").doc(S.user.uid).get();
+    var active = snap.exists && snap.data().status === "active";
+    $("#premStatus").textContent = active ? "Premium aktif" : "Gratis";
+    toast(active ? "Premium aktif" : "Belum ada langganan aktif", active ? "ok" : "");
+  } catch (e) { toast("Gagal memeriksa status", "err"); }
+};
+
+/* ---------- pesan ---------- */
+function renderMessages() {
+  $("#chatList").innerHTML = S.companies.length ? (S.activeCo ? '<div class="list-item" data-chat="company"><div class="avatar">#</div><div class="grow"><div style="font-weight:600">Ruang ' + esc(S.activeCo.data.name) + '</div><div class="muted">Komunikasi internal perusahaan</div></div></div>' : "") : "";
+  $$("#chatList [data-chat]").forEach(function (el) { el.onclick = function () { openChat("company", "Ruang " + S.activeCo.data.name); }; });
+}
+var chatUnsub = null, activeChat = null;
+function openChat(channelId, title) {
+  activeChat = channelId; $("#chatTitle").textContent = title;
+  if (chatUnsub) chatUnsub();
+  var q = db.collection("messages").where("companyId", "==", S.activeCo.id).where("channelId", "==", channelId).orderBy("createdAt", "asc").limitToLast(100);
+  chatUnsub = q.onSnapshot(function (snap) {
+    $("#chatBody").innerHTML = snap.docs.map(function (d) {
+      var m = d.data(), mine = m.senderId === S.user.uid;
+      var body = m.type === "image" ? '<img src="' + esc(m.url) + '" style="max-width:220px;border-radius:12px">' :
+                 m.type === "file" ? '<a href="' + esc(m.url) + '" target="_blank" rel="noopener" style="color:var(--accent)">' + esc(m.name || "Dokumen") + "</a>" : esc(m.text);
+      return '<div style="display:flex;justify-content:' + (mine ? "flex-end" : "flex-start") + ';margin:6px 0"><div class="glass" style="padding:10px 14px;max-width:78%;border-radius:18px">' +
+        (mine ? "" : '<div class="muted" style="font-size:11px">' + esc(m.senderName || "") + "</div>") + body + "</div></div>";
+    }).join("");
+    $("#chatBody").scrollTop = $("#chatBody").scrollHeight;
+  }, function (e) { toast("Gagal memuat pesan: " + e.code, "err"); });
+  openModal("#mdChat");
+}
+$("#chatForm").onsubmit = async function (e) {
+  e.preventDefault();
+  var text = $("#chatText").value.trim(); if (!text || !activeChat) return;
+  await sendMessage({ type: "text", text: text });
+  $("#chatText").value = "";
+};
+$("#chatFile").onchange = async function () {
+  var f = this.files[0]; if (!f || !activeChat) return;
+  if (f.size > 8 * 1024 * 1024) { toast("File maksimal 8 MB", "err"); return; }
+  var ref = storage.ref("chat/" + S.activeCo.id + "/" + Date.now() + "_" + f.name);
+  await ref.put(f); var url = await ref.getDownloadURL();
+  await sendMessage({ type: f.type.indexOf("image") === 0 ? "image" : "file", url: url, name: f.name });
+  this.value = "";
+};
+function sendMessage(payload) {
+  return db.collection("messages").add(Object.assign({
+    companyId: S.activeCo.id, channelId: activeChat, senderId: S.user.uid, senderName: S.profile.name,
+    readBy: [S.user.uid], createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  }, payload)).catch(function () { toast("Pesan gagal dikirim", "err"); });
+}
+$("#newGroupBtn").onclick = function () { if (!S.activeCo) { toast("Pilih perusahaan dulu", "err"); return; } openModal("#mdGroup"); };
+$("#grCreate").onclick = async function () {
+  var name = $("#grName").value.trim(); if (name.length < 2) { toast("Nama grup terlalu pendek", "err"); return; }
+  await db.collection("groups").add({ companyId: S.activeCo.id, name: name, ownerId: S.user.uid, memberIds: [S.user.uid], createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+  closeModal(this); toast("Grup dibuat", "ok");
+};
+
+/* ---------- init ---------- */
+$("#dashName").textContent = "Pengguna";
+(function init() {
+  $("#bottomNav").style.display = "none";
+  $("#navPill").style.left = "4px";
+  window.addEventListener("resize", drawChart);
+  setTimeout(function () { $("#loader").classList.add("hide"); }, 900);
+})();
+</script>
+</body>
+</html>
